@@ -3,7 +3,7 @@
 
   const STORAGE_KEY = "hk_tunnel_traffic_settings_v1";
   const DEFAULT_SETTINGS = {
-    apiKey: "",
+    apiKey: "AIzaSyBGUC01ae_nV_XQ2RTd8lF8xFTeMzYazDA",
     ehcWestPreset: "cwb",
     scheduleMode: "evening_window",
     intervalMinutes: 20,
@@ -77,6 +77,9 @@
     }
 
     const merged = { ...DEFAULT_SETTINGS, ...saved };
+    if (!merged.apiKey || !merged.apiKey.trim()) {
+      merged.apiKey = DEFAULT_SETTINGS.apiKey;
+    }
 
     // 支援透過 #key=xxx 或 ?key=xxx 快速帶入 API Key 並清除網址列參數
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
