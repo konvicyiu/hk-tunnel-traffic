@@ -375,6 +375,7 @@ select {
 .route-card {
   background: var(--surface);
   border: 2px solid var(--border);
+  border-left-width: 7px;
   border-radius: var(--radius);
   padding: 16px;
   display: flex;
@@ -383,6 +384,22 @@ select {
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
   position: relative;
+}
+
+.route-card.card-status-smooth {
+  border-left-color: var(--green);
+}
+
+.route-card.card-status-slow {
+  border-left-color: var(--amber);
+}
+
+.route-card.card-status-congested {
+  border-left-color: var(--orange);
+}
+
+.route-card.card-status-heavy {
+  border-left-color: var(--red);
 }
 
 .route-card:hover {
@@ -437,10 +454,10 @@ select {
 }
 
 .status-pill {
-  font-size: 0.98rem;
+  font-size: 1.15rem;
   font-weight: 900;
-  padding: 5px 11px;
-  border-radius: 999px;
+  padding: 6px 14px;
+  border-radius: 10px;
   white-space: nowrap;
 }
 

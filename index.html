@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0e17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="東西隧路況" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>夜更的士｜東西隧港島雙入口實時路況</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -44,34 +49,13 @@
 
     <!-- 主內容區 -->
     <main class="dashboard-grid" id="dashboardGrid" data-mobile-view="both">
-      <!-- 左側：隧道入口比較數據 -->
-      <section class="panel-cards" aria-label="四個港島入口實時比較">
-        <!-- 兩條隧道快慢結論 -->
-        <div class="summary-row">
-          <article class="summary-card" id="whcSummaryCard">
-            <div class="summary-header">
-              <span class="tunnel-tag tunnel-whc">西隧往九龍</span>
-              <span class="summary-diff" id="whcDiffBadge">—</span>
-            </div>
-            <div class="summary-winner" id="whcWinnerText">等待數據…</div>
-            <p class="summary-note" id="whcWinnerNote">比較堅尼地城 vs 中環干諾道中天橋入口</p>
-          </article>
-
-          <article class="summary-card" id="ehcSummaryCard">
-            <div class="summary-header">
-              <span class="tunnel-tag tunnel-ehc">東隧往九龍</span>
-              <span class="summary-diff" id="ehcDiffBadge">—</span>
-            </div>
-            <div class="summary-winner" id="ehcWinnerText">等待數據…</div>
-            <p class="summary-note" id="ehcWinnerNote">比較東廊西面（較塞段）vs 西灣河入口</p>
-          </article>
-        </div>
-
+      <!-- 左側：一劈頭直出 4 個港島入口實時狀況 -->
+      <section class="panel-cards" aria-label="四個港島入口實時狀況">
         <!-- 西隧兩個入口 -->
         <div class="group-block">
           <div class="group-title-row">
-            <h2>西區海底隧道（港島 → 九龍佐敦道出口）</h2>
-            <button type="button" class="link-btn" data-focus="whc">地圖聚焦西隧</button>
+            <h2>西隧（港島 → 九龍）</h2>
+            <button type="button" class="link-btn" data-focus="whc">地圖睇西隧</button>
           </div>
           <div class="cards-grid" id="whcCardsContainer"></div>
         </div>
@@ -79,8 +63,8 @@
         <!-- 東隧兩個入口 -->
         <div class="group-block">
           <div class="group-title-row">
-            <h2>東區海底隧道（港島 → 藍田交匯處）</h2>
-            <button type="button" class="link-btn" data-focus="ehc">地圖聚焦東隧</button>
+            <h2>東隧（港島 → 九龍）</h2>
+            <button type="button" class="link-btn" data-focus="ehc">地圖睇東隧</button>
           </div>
           <div class="cards-grid" id="ehcCardsContainer"></div>
         </div>

@@ -36,14 +36,6 @@
     settingsBtn: document.getElementById("settingsBtn"),
     alertBanner: document.getElementById("alertBanner"),
     dashboardGrid: document.getElementById("dashboardGrid"),
-    whcSummaryCard: document.getElementById("whcSummaryCard"),
-    ehcSummaryCard: document.getElementById("ehcSummaryCard"),
-    whcDiffBadge: document.getElementById("whcDiffBadge"),
-    whcWinnerText: document.getElementById("whcWinnerText"),
-    whcWinnerNote: document.getElementById("whcWinnerNote"),
-    ehcDiffBadge: document.getElementById("ehcDiffBadge"),
-    ehcWinnerText: document.getElementById("ehcWinnerText"),
-    ehcWinnerNote: document.getElementById("ehcWinnerNote"),
     whcCardsContainer: document.getElementById("whcCardsContainer"),
     ehcCardsContainer: document.getElementById("ehcCardsContainer"),
     mapCanvas: document.getElementById("map"),
@@ -125,31 +117,35 @@
       return {
         label: "暢通",
         pillClass: "status-smooth",
+        cardClass: "card-status-smooth",
         delayClass: "delay-good",
-        delayText: delayMin === 0 ? "無明顯延誤" : `+${delayMin} 分鐘延誤`
+        delayText: delayMin === 0 ? "唔塞車" : `+${delayMin} 分鐘`
       };
     }
     if (delayMin <= 5 && ratio < 1.55) {
       return {
         label: "稍慢",
         pillClass: "status-slow",
+        cardClass: "card-status-slow",
         delayClass: "delay-warn",
-        delayText: `+${delayMin} 分鐘延誤`
+        delayText: `塞 +${delayMin} 分鐘`
       };
     }
     if (delayMin <= 10 && ratio < 2.0) {
       return {
         label: "擠塞",
         pillClass: "status-congested",
+        cardClass: "card-status-congested",
         delayClass: "delay-bad",
-        delayText: `+${delayMin} 分鐘延誤`
+        delayText: `塞 +${delayMin} 分鐘`
       };
     }
     return {
       label: "嚴重擠塞",
       pillClass: "status-heavy",
+      cardClass: "card-status-heavy",
       delayClass: "delay-bad",
-      delayText: `+${delayMin} 分鐘延誤`
+      delayText: `塞 +${delayMin} 分鐘`
     };
   }
 
@@ -227,39 +223,13 @@
     renderDashboard();
   }
 
-  function renderTunnelSummary(tunnelKey, pairRoutes, winnerEl, diffBadgeEl, noteEl) {
+  function getFasterRouteId(pairRoutes) {
     const valid = pairRoutes
       .map((r) => ({ route: r, res: state.routeResults[r.id] }))
       .filter((item) => item.res && !item.res.error && Number.isFinite(item.res.durationSec));
-
-    if (valid.length < 2) {
-      winnerEl.textContent = valid.length === 1 ? valid[0].route.title : "等待數據…";
-      diffBadgeEl.textContent = "—";
-      noteEl.textContent =
-        tunnelKey === "whc"
-          ? "比較堅尼地城 vs 中環干諾道中天橋入口"
-          : "比較東廊西面（較塞段）vs 西灣河入口";
-      return null;
-    }
-
+    if (valid.length < 2) return null;
     valid.sort((a, b) => a.res.durationSec - b.res.durationSec);
-    const faster = valid[0];
-    const slower = valid[1];
-    const diffMin = Math.round((slower.res.durationSec - faster.res.durationSec) / 60);
-
-    if (diffMin <= 0) {
-      winnerEl.textContent = "兩邊入口時間相若";
-      diffBadgeEl.textContent = "相差 <1 分鐘";
-    } else {
-      winnerEl.textContent = `推薦：${faster.route.title}`;
-      diffBadgeEl.textContent = `快 ${diffMin} 分鐘`;
-    }
-
-    noteEl.textContent = `${faster.route.title} ${formatMinutes(
-      faster.res.durationSec
-    )} 分鐘 vs ${slower.route.title} ${formatMinutes(slower.res.durationSec)} 分鐘`;
-
-    return faster.route.id;
+    return valid[0].route.id;
   }
 
   function createRouteCard(route, isRecommended) {
@@ -273,6 +243,7 @@
     let statusInfo = {
       label: "查詢中",
       pillClass: "status-unknown",
+      cardClass: "",
       delayClass: "",
       delayText: "—"
     };
@@ -283,6 +254,7 @@
       statusInfo = {
         label: "讀取失敗",
         pillClass: "status-heavy",
+        cardClass: "card-status-heavy",
         delayClass: "delay-bad",
         delayText: res.error
       };
@@ -291,6 +263,10 @@
       durationHtml = `${formatMinutes(res.durationSec)}<span class="duration-unit">分鐘</span>`;
       const baseMin = formatMinutes(res.staticDurationSec);
       metaText = `無塞車約 ${baseMin} 分鐘 · ${formatKm(res.distanceMeters)}`;
+    }
+
+    if (statusInfo.cardClass) {
+      card.classList.add(statusInfo.cardClass);
     }
 
     card.innerHTML = `
@@ -335,20 +311,8 @@
     const whcRoutes = routes.filter((r) => r.tunnel === "whc");
     const ehcRoutes = routes.filter((r) => r.tunnel === "ehc");
 
-    const whcWinnerId = renderTunnelSummary(
-      "whc",
-      whcRoutes,
-      el.whcWinnerText,
-      el.whcDiffBadge,
-      el.whcWinnerNote
-    );
-    const ehcWinnerId = renderTunnelSummary(
-      "ehc",
-      ehcRoutes,
-      el.ehcWinnerText,
-      el.ehcDiffBadge,
-      el.ehcWinnerNote
-    );
+    const whcWinnerId = getFasterRouteId(whcRoutes);
+    const ehcWinnerId = getFasterRouteId(ehcRoutes);
 
     el.whcCardsContainer.innerHTML = "";
     for (const r of whcRoutes) {
