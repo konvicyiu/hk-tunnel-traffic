@@ -54,6 +54,8 @@
     settingsForm: document.getElementById("settingsForm"),
     apiKeyInput: document.getElementById("apiKeyInput"),
     toggleKeyVisibilityBtn: document.getElementById("toggleKeyVisibilityBtn"),
+    copyBookmarkUrlBtn: document.getElementById("copyBookmarkUrlBtn"),
+    copyBookmarkStatus: document.getElementById("copyBookmarkStatus"),
     ehcWestPresetSelect: document.getElementById("ehcWestPresetSelect"),
     scheduleModeSelect: document.getElementById("scheduleModeSelect"),
     intervalMinutesSelect: document.getElementById("intervalMinutesSelect"),
@@ -752,6 +754,21 @@
       const showing = el.apiKeyInput.type === "text";
       el.apiKeyInput.type = showing ? "password" : "text";
       el.toggleKeyVisibilityBtn.textContent = showing ? "顯示" : "隱藏";
+    });
+
+    el.copyBookmarkUrlBtn.addEventListener("click", async () => {
+      const key = el.apiKeyInput.value.trim() || state.settings.apiKey.trim();
+      if (!key) {
+        el.copyBookmarkStatus.textContent = "請先貼上 API Key";
+        return;
+      }
+      const url = `${window.location.origin}${window.location.pathname}#key=${encodeURIComponent(key)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        el.copyBookmarkStatus.textContent = "已複製！可直接貼上並加入書籤";
+      } catch (_) {
+        window.prompt("請手動複製此專用網址並加入書籤：", url);
+      }
     });
 
     el.scheduleModeSelect.addEventListener("change", syncWindowInputsVisibility);
