@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0e17" />
+  <title>夜更的士｜東西隧港島雙入口實時路況</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部控制列 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">TAXI</div>
+        <div>
+          <h1>東西隧港島雙入口實時路況</h1>
+          <p class="subtitle" id="scheduleStatusText">載入排程狀態中…</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="mode-pill mode-demo" id="dataModePill">示範模式</span>
+        <span class="last-updated" id="lastUpdatedText">尚未更新</span>
+        <button type="button" class="btn btn-primary" id="refreshBtn">
+          <span class="btn-icon" aria-hidden="true">↻</span>
+          <span>立即更新</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="settingsBtn">
+          設定 / API Key
+        </button>
+      </div>
+    </header>
+
+    <!-- 提示橫幅（未設 Key 或錯誤訊息） -->
+    <section class="alert-banner hidden" id="alertBanner" role="status"></section>
+
+    <!-- 手機分頁切換（只在窄螢幕顯示） -->
+    <nav class="mobile-tabs" aria-label="檢視模式">
+      <button type="button" class="mobile-tab active" data-view="both">並排全覽</button>
+      <button type="button" class="mobile-tab" data-view="cards">只睇數據</button>
+      <button type="button" class="mobile-tab" data-view="map">只睇地圖</button>
+    </nav>
+
+    <!-- 主內容區 -->
+    <main class="dashboard-grid" id="dashboardGrid" data-mobile-view="both">
+      <!-- 左側：隧道入口比較數據 -->
+      <section class="panel-cards" aria-label="四個港島入口實時比較">
+        <!-- 兩條隧道快慢結論 -->
+        <div class="summary-row">
+          <article class="summary-card" id="whcSummaryCard">
+            <div class="summary-header">
+              <span class="tunnel-tag tunnel-whc">西隧往九龍</span>
+              <span class="summary-diff" id="whcDiffBadge">—</span>
+            </div>
+            <div class="summary-winner" id="whcWinnerText">等待數據…</div>
+            <p class="summary-note" id="whcWinnerNote">比較堅尼地城 vs 中環干諾道中天橋入口</p>
+          </article>
+
+          <article class="summary-card" id="ehcSummaryCard">
+            <div class="summary-header">
+              <span class="tunnel-tag tunnel-ehc">東隧往九龍</span>
+              <span class="summary-diff" id="ehcDiffBadge">—</span>
+            </div>
+            <div class="summary-winner" id="ehcWinnerText">等待數據…</div>
+            <p class="summary-note" id="ehcWinnerNote">比較東廊西面（較塞段）vs 西灣河入口</p>
+          </article>
+        </div>
+
+        <!-- 西隧兩個入口 -->
+        <div class="group-block">
+          <div class="group-title-row">
+            <h2>西區海底隧道（港島 → 九龍佐敦道出口）</h2>
+            <button type="button" class="link-btn" data-focus="whc">地圖聚焦西隧</button>
+          </div>
+          <div class="cards-grid" id="whcCardsContainer"></div>
+        </div>
+
+        <!-- 東隧兩個入口 -->
+        <div class="group-block">
+          <div class="group-title-row">
+            <h2>東區海底隧道（港島 → 藍田交匯處）</h2>
+            <button type="button" class="link-btn" data-focus="ehc">地圖聚焦東隧</button>
+          </div>
+          <div class="cards-grid" id="ehcCardsContainer"></div>
+        </div>
+      </section>
+
+      <!-- 右側：Google Maps 實時路況地圖 -->
+      <section class="panel-map" aria-label="Google Maps 實時路況地圖">
+        <div class="map-toolbar">
+          <div class="map-focus-group">
+            <button type="button" class="chip-btn active" data-focus="all">全覽（西＋東隧）</button>
+            <button type="button" class="chip-btn" data-focus="whc">西隧雙入口</button>
+            <button type="button" class="chip-btn" data-focus="ehc">東隧雙入口</button>
+          </div>
+          <div class="map-toggle-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="toggleRoutesCheckbox" checked />
+              <span>顯示路線框線</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="map-container-wrap">
+          <div id="map" class="map-canvas"></div>
+
+          <!-- 未輸入 API Key 時的地圖預覽遮罩 -->
+          <div class="map-placeholder" id="mapPlaceholder">
+            <div class="placeholder-box">
+              <h3>實時 Google Maps 路況地圖</h3>
+              <p>
+                輸入你的 <strong>Google Maps API Key</strong> 後，這裡會顯示夜間深色地圖連同
+                <strong>Google 實時交通顏色圖層</strong>（東西隧來回兩邊綠／黃／紅線一覽無遺）及 4 條港島入口實時路線。
+              </p>
+              <button type="button" class="btn btn-primary" id="openSettingsFromMapBtn">
+                立即設定 API Key
+              </button>
+            </div>
+          </div>
+
+          <!-- 圖例 -->
+          <div class="map-legend">
+            <span class="legend-item"><i class="dot dot-green"></i>暢通</span>
+            <span class="legend-item"><i class="dot dot-amber"></i>稍慢</span>
+            <span class="legend-item"><i class="dot dot-red"></i>擠塞</span>
+            <span class="legend-item"><i class="dot dot-darkred"></i>嚴重擠塞</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 設定與 API Key 彈窗 -->
+  <dialog class="modal" id="settingsModal" aria-labelledby="settingsTitle">
+    <form class="modal-card" id="settingsForm" method="dialog">
+      <div class="modal-header">
+        <h2 id="settingsTitle">設定與 Google Maps API Key</h2>
+        <button type="button" class="icon-close" id="closeSettingsBtn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="apiKeyInput">Google Maps API Key</label>
+          <div class="input-row">
+            <input
+              type="password"
+              id="apiKeyInput"
+              placeholder="貼上 AIzaSy... 開頭的 API Key"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleKeyVisibilityBtn">顯示</button>
+          </div>
+          <p class="field-help">
+            只會儲存在你部機瀏覽器（<code>localStorage</code>），不會上傳到任何第三方伺服器。
+            如未填寫，系統會維持「示範模式」。
+          </p>
+        </div>
+
+        <div class="field-group">
+          <label for="ehcWestPresetSelect">東隧西面入口（較塞嗰邊）起點計算位置</label>
+          <select id="ehcWestPresetSelect">
+            <option value="cwb">銅鑼灣維園道／東廊起點（由頭計晒整段東廊塞車）</option>
+            <option value="np">北角糖水道／北角碼頭對開東廊（由北角段起計）</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>自動更新排程（香港時間 HKT）</label>
+          <div class="schedule-grid">
+            <div>
+              <span class="mini-label">排程模式</span>
+              <select id="scheduleModeSelect">
+                <option value="evening_window">只限傍晚高峰（預設 17:00–21:00）</option>
+                <option value="always">全天自動更新</option>
+                <option value="manual_only">只限手動更新（最慳 API 用量）</option>
+              </select>
+            </div>
+            <div>
+              <span class="mini-label">更新間隔（分鐘）</span>
+              <select id="intervalMinutesSelect">
+                <option value="5">每 5 分鐘</option>
+                <option value="10">每 10 分鐘</option>
+                <option value="20">每 20 分鐘（推薦）</option>
+                <option value="30">每 30 分鐘</option>
+              </select>
+            </div>
+          </div>
+          <div class="schedule-grid mt-sm" id="windowHoursRow">
+            <div>
+              <span class="mini-label">開始時間</span>
+              <input type="time" id="windowStartInput" value="17:00" />
+            </div>
+            <div>
+              <span class="mini-label">結束時間</span>
+              <input type="time" id="windowEndInput" value="21:00" />
+            </div>
+          </div>
+          <p class="field-help">
+            按「17:00–21:00 每 20 分鐘自動更新」計，每日約 12 次 × 4 條線 ＝ 48 次查詢（每月約 1,440 次，遠低於 Google Maps Routes API 每月 10,000 次免費額度）。
+          </p>
+        </div>
+
+        <details class="setup-guide">
+          <summary>未申請 Key？點樣免費開通 Google Maps API Key（3 分鐘步驟）</summary>
+          <ol>
+            <li>前往 <strong>Google Cloud Console</strong> 建立專案並啟用帳單（Google 現時按項目提供每月免費額度，Routes API Essentials 每月首 <strong>10,000 次</strong>免費）。</li>
+            <li>在「API 與服務 → 資料庫」啟用：<strong>Maps JavaScript API</strong> 及 <strong>Routes API</strong>（如需兼容舊版可額外啟用 Directions API）。</li>
+            <li>在「憑證」建立 API Key；如你將網頁放上 GitHub Pages，可於「應用程式限制」設定為你的網站網址（HTTP Referrer）以防被盜用。</li>
+            <li>將 Key 貼入上方欄位按儲存即可。</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-ghost" id="clearKeyBtn">清除 Key（轉回示範）</button>
+        <div class="footer-right">
+          <button type="button" class="btn btn-secondary" id="cancelSettingsBtn">取消</button>
+          <button type="submit" class="btn btn-primary">儲存並立即查詢</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="routes-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
